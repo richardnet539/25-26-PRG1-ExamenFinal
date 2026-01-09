@@ -1,0 +1,185 @@
+package AlmeidaRicardo;
+import java.util.Scanner;
+
+class CalculadoraGeometria {
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
+        String[] historial_1 = new String[20];
+        double[] historial_2 = new double[20];
+        double[] historial_3 = new double[20];
+        int historial_idx = 0;
+
+        System.out.println("Calculadora Geometrica - Areas y Perimetros");
+
+        int opcion;
+
+        do {
+            opcion = mostrarMenu(scanner);
+
+            boolean calculado = false;
+            double area = 0, perimetro = 0;
+            String figura = "";
+
+            if (opcion == 1) {
+                figura = "Circulo";
+                double[] resultado = calculoarCirculo(scanner);
+                calculado = (resultado != null);
+                if (calculado) {
+                    area = resultado[0];
+                    perimetro = resultado[1];
+                }
+            } else if (opcion == 2) {
+                figura = "Rectangulo";
+                double[] resultado = calculoarRectangulo(scanner);
+                calculado = (resultado != null);
+                if (calculado) {
+                    area = resultado[0];
+                    perimetro = resultado[1];
+                }
+            } else if (opcion == 3) {
+                figura = "Triangulo";
+                double[] resultado = calculoarTriangulo(scanner);
+                calculado = (resultado != null);
+                if (calculado) {
+                    area = resultado[0];
+                    perimetro = resultado[1];
+                }
+            } else if (opcion == 4) {
+                figura = "Cilindro";
+                double[] resultado = calculoarCilindro(scanner);
+                calculado = (resultado != null);
+                if (calculado) {
+                    area = resultado[0];
+                    perimetro = resultado[1];
+                }
+            } else if (opcion == 5) {
+                System.out.println("Historial de calculos:");
+                double totalArea = 0;
+
+                for (int i = 0; i < historial_idx; i++) {
+                    System.out.println((i + 1) + ". " + historial_1[i] +
+                            " -> Area: " + historial_2[i] +
+                            ", Perimetro/Volumen: " + historial_3[i]);
+                    totalArea += historial_2[i];
+                }
+
+                System.out.println("Area total acumulada: " + totalArea);
+                System.out.println("Gracias por usar la calculadora.");
+            } else {
+                System.out.println("Opcion no valida.");
+            }
+
+            if (calculado) {
+                historial_idx = hidtorialYCalculo(historial_1, historial_2, historial_3, historial_idx, figura, area, perimetro);
+                System.out.println("Calculo completado.");
+            }
+
+        } while (opcion != 5);
+
+        scanner.close();
+    }
+
+    static int mostrarMenu(Scanner scanner) {
+        System.out.println("[1] Circulo");
+        System.out.println("[2] Rectangulo");
+        System.out.println("[3] Triangulo");
+        System.out.println("[4] Cilindro");
+        System.out.println("[5] Ver historial y salir");
+        System.out.print("Seleccione figura: ");
+        return scanner.nextInt();
+    }
+
+    static double[] calculoarCirculo(Scanner scanner) {
+        System.out.print("Radio: ");
+        double raio = scanner.nextDouble();
+
+        if (raio > 0) {
+            double area = Math.PI * raio * raio;
+            double perimetro = 2 * Math.PI * raio;
+
+            System.out.println("Area: " + area);
+            System.out.println("Perimetro: " + perimetro);
+
+            return new double[]{area, perimetro};
+        } else {
+            System.out.println("Radio invalido.");
+            return null;
+        }
+    }
+
+    static double[] calculoarRectangulo(Scanner scanner) {
+        System.out.print("Base: ");
+        double base = scanner.nextDouble();
+        System.out.print("Altura: ");
+        double altura = scanner.nextDouble();
+
+        if (base > 0 && altura > 0) {
+            double area = base * altura;
+            double perimetro = 2 * (base + altura);
+
+            System.out.println("Area: " + area);
+            System.out.println("Perimetro: " + perimetro);
+
+            return new double[]{area, perimetro};
+        } else {
+            System.out.println("Dimensiones invalidas.");
+            return null;
+        }
+    }
+
+    static double[] calculoarTriangulo(Scanner scanner) {
+        System.out.print("Lado 1: ");
+        double lado1 = scanner.nextDouble();
+        System.out.print("Lado 2: ");
+        double lado2 = scanner.nextDouble();
+        System.out.print("Lado 3: ");
+        double lado3 = scanner.nextDouble();
+
+        if (lado1 > 0 && lado2 > 0 && lado3 > 0 &&
+                lado1 + lado2 > lado3 && lado1 + lado3 > lado2 && lado2 + lado3 > lado1) {
+
+            double s = (lado1 + lado2 + lado3) / 2;
+            double area = Math.sqrt(s * (s - lado1) * (s - lado2) * (s - lado3));
+            double perimetro = lado1 + lado2 + lado3;
+
+            System.out.println("Area: " + area);
+            System.out.println("Perimetro: " + perimetro);
+
+            return new double[]{area, perimetro};
+        } else {
+            System.out.println("Lados invalidos o no forman triangulo.");
+            return null;
+        }
+    }
+
+    static double[] calculoarCilindro(Scanner scanner) {
+        System.out.print("Radio: ");
+        double raio = scanner.nextDouble();
+        System.out.print("Altura: ");
+        double h = scanner.nextDouble();
+
+        if (raio > 0 && h > 0) {
+            double areaBase = Math.PI * raio * raio;
+            double areaLateral = 2 * Math.PI * raio * h;
+            double areaTotal = 2 * areaBase + areaLateral;
+            double volumen = areaBase * h;
+
+            System.out.println("Area superficial: " + areaTotal);
+            System.out.println("Volumen: " + volumen);
+
+            return new double[]{areaTotal, volumen};
+        } else {
+            System.out.println("Dimensiones invalidas.");
+            return null;
+        }
+    }
+
+    static int hidtorialYCalculo(String[] historial_1, double[] historial_2, double[] historial_3, int historial_idx, String figura, double area, double perimetro) {
+        historial_1[historial_idx] = figura;
+        historial_2[historial_idx] = area;
+        historial_3[historial_idx] = perimetro;
+        return historial_idx + 1;
+    }
+}
